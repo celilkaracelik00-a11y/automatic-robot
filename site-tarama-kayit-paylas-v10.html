@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Tarama, Dosya Kaydetme &amp; Gemini Paylaşım Köprüsü</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090d16;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 18px 18px 230px 18px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: #111827;
+      border: 1px solid #293548;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .top-email-box {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top-email-box label {
+      font-size: 0.8rem;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    .email-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 0.84rem;
+      min-width: 225px;
+    }
+    .mode-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    .mode-chip.full {
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+    @media (max-width: 720px) {
+      .top-email-box { margin-left: 0; }
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #293548;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button, input[type="text"], input[type="email"] {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+    input[type="text"], input[type="email"] {
+      background: #020617;
+      color: #f8fafc;
+    }
+    button {
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue:hover { background: #3b82f6; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-green:hover { background: #10b981; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #f59e0b; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-purple:hover { background: #8b5cf6; }
+    .btn-cyan { background: #0284c7; color: #fff; }
+    .btn-cyan:hover { background: #0ea5e9; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-dark:hover { background: #334155; }
+
+    .panel {
+      display: none;
+      margin-top: 10px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .panel.open { display: block; }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .full-input { width: 100%; }
+
+    .editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .editor-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .copy-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid #334155;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #2563eb; color: #fff; }
+    .ai-dock.minimized {
+      width: auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+    .ai-dock.minimized .ai-dock-body {
+      display: none;
+    }
+    .ai-dock.minimized .ai-dock-header {
+      margin-bottom: 0;
+    }
+    .ai-attach-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .ai-file-badge {
+      font-size: 0.72rem;
+      color: #a5f3fc;
+      background: #082f49;
+      border: 1px solid #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .search-box {
+      margin-top: 12px;
+      background: #0b1222;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+    .search-results {
+      margin-top: 8px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 170px;
+      overflow-y: auto;
+      line-height: 1.5;
+      display: none;
+    }
+    .search-results.open {
+      display: block;
+    }
+    .search-hit {
+      padding: 4px 6px;
+      border-bottom: 1px solid #111827;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+    }
+    .search-hit:last-child { border-bottom: none; }
+    .search-hit:hover { background: #172554; color: #fff; }
+    .hit-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #38bdf8;
+      margin-right: 6px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .save-share-box {
+      margin-top: 12px;
+      background: #0b1222;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .save-share-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .file-name-input {
+      flex: 1;
+      min-width: 210px;
+    }
+    .gemini-bridge-box {
+      margin-top: 10px;
+      background: #13112b;
+      border: 1px solid #7c3aed;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #e9d5ff;
+      line-height: 1.5;
+    }
+    .gemini-bridge-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .saved-files-list {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .saved-file-chip {
+      display: inline-block;
+      margin: 3px 6px 3px 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #13233a;
+      border: 1px solid #334155;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .saved-file-chip:hover {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .editors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .editors-grid.single {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 820px) {
+      .editors-grid { grid-template-columns: 1fr; }
+    }
+
+    .editor-box {
+      background: #0b1222;
+      border: 1px solid #293548;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .back-box {
+      display: none;
+    }
+    .back-box.visible {
+      display: block;
+    }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 240px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    textarea.back-editor {
+      color: #6ee7b7;
+    }
+
+    .found-emails-box {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .email-tag {
+      display: inline-block;
+      margin: 3px 6px 3px 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #172554;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .email-tag:hover {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #38bdf8;
+      margin-right: 6px;
+    }
+    .badge.ok {
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+
+    .preview-frame-box {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    iframe.live-view {
+      width: 100%;
+      height: 220px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+
+    .ai-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 410px;
+      max-width: calc(100vw - 32px);
+      background: #0f172a;
+      border: 1px solid #8b5cf6;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      z-index: 999;
+    }
+    .ai-dock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ai-dock-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #c4b5fd;
+    }
+    .ai-dock-body {
+      display: block;
+    }
+    .ai-dock.collapsed .ai-dock-body {
+      display: none;
+    }
+    .ai-log {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      max-height: 92px;
+      overflow-y: auto;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .ai-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ai-chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: #1e1b4b;
+      color: #c4b5fd;
+      border: 1px solid #4c1d95;
+      cursor: pointer;
+    }
+    .ai-chip:hover {
+      background: #4c1d95;
+      color: #fff;
+    }
+    .ai-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .ai-prompt-input {
+      flex: 1;
+      min-height: 54px;
+      max-height: 120px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      resize: vertical;
+    }
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="brand">Site Tarama • Dosya Kaydetme &amp; Gemini Paylaşım Köprüsü</div>
+      <div class="top-email-box">
+        <label for="topEmailInput">E-posta (Sağ Üst):</label>
+        <input type="email" id="topEmailInput" class="email-pill" placeholder="eposta@adresin.com" oninput="window.appSyncEmailMode()">
+        <span class="mode-chip" id="modeChip">E-postasız Mod: Sadece Ön Kod</span>
+        <button type="button" class="btn-green" onclick="window.appDownloadThisSite()" style="padding:7px 12px;font-size:0.8rem;">Bu Siteyi İndir (.html)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="permSection" style="display: none;">
+        <div class="title">Site Tarama ve Kod Erişimi İzni</div>
+        <div class="desc">
+          İzin verdiğinde: Kodu <strong>isimli dosya olarak kaydedebilir</strong>, <strong>Gemini'ye düzenleme isteğiyle birlikte tek tıkla gönderebilir</strong>, Gemini'nin düzenlediği kodu geri yükleyip tekrar dosya olarak indirebilir ve paylaşabilirsin.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-blue" onclick="window.appAllow()">İzin Ver</button>
+          <button type="button" class="btn-dark" onclick="window.appDeny()">İzin Verme</button>
+        </div>
+      </div>
+
+      <div id="mainPanel" class="panel open" style="display: block;">
+        <div class="title">Site Tarama, Dosya Kaydetme ve Gemini Kod Paylaşımı</div>
+
+        <div style="margin-top: 6px;">
+          <label class="field-label" for="targetUrlInput">Taranacak Site veya GitHub Linki</label>
+          <input type="text" id="targetUrlInput" class="full-input" placeholder="https://github.com/kullanici/proje veya https://ornek-site.com" oninput="window.appOnUrlChange()">
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button type="button" class="btn-blue" onclick="window.appScanSiteAndEmails(false)">Siteyi ve E-postaları Tara</button>
+          <button type="button" class="btn-dark" onclick="window.appScanSiteAndEmails(true)">Sıfırdan Yeniden Tara</button>
+          <button type="button" class="btn-amber" onclick="window.appScanFrontCode()">Ön Kodu Tara</button>
+          <button type="button" class="btn-green" onclick="window.appSaveChanges()">Değişiklikleri Kaydet</button>
+          <button type="button" class="btn-cyan" onclick="window.appDownloadThisSite()">Bu Siteyi İndir (.html)</button>
+          <a id="mainPyBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;padding:9px 13px;border-radius:8px;background:#10b981;color:#020617;font-weight:700;font-size:0.84rem;text-decoration:none;">main.py Dosyasına Gir</a>
+        </div>
+
+        <div class="search-box">
+          <label class="field-label" for="codeSearchInput">Kod İçinde Kelime veya Satır No Arama</label>
+          <div class="search-row">
+            <input type="text" id="codeSearchInput" class="search-input" placeholder="Kelime veya satır no (örnek: 42, :42, S42, script, main)..." oninput="window.appSearchCode()" onkeydown="if(event.key==='Enter'){event.preventDefault();window.appNextSearchHit();}">
+            <input type="number" id="lineJumpInput" min="1" placeholder="Satır No" style="width:105px;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:0.84rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();window.appGoToLine();}">
+            <button type="button" class="btn-cyan" onclick="window.appGoToLine()">Satıra Git</button>
+            <button type="button" class="btn-blue" onclick="window.appSearchCode()">Ara</button>
+            <button type="button" class="btn-dark" onclick="window.appNextSearchHit()">Sonraki</button>
+            <button type="button" class="btn-dark" onclick="window.appClearSearch()">Temizle</button>
+          </div>
+          <div class="search-results" id="searchResultsBox"></div>
+        </div>
+
+        <div class="save-share-box">
+          <label class="field-label" for="customFileNameInput">Dosyayı Kaydet &amp; Paylaş (Gemini ve Diğer Yerler İçin)</label>
+          <div class="save-share-row">
+            <input type="text" id="customFileNameInput" class="file-name-input" placeholder="Dosya adı (örnek: benim-sitem.html veya proje.txt)">
+            <button type="button" class="btn-green" onclick="window.appSaveAndShareFile()">Dosyayı Kaydet ve Paylaş</button>
+            <button type="button" class="btn-dark" onclick="window.appSaveNamedFileOnly()">Sadece Kaydet &amp; İndir</button>
+            <button type="button" class="btn-cyan" onclick="window.appShareEverywhere()">Paylaşım Menüsü / Kopyala</button>
+          </div>
+
+          <div class="gemini-bridge-box">
+            <strong>Gemini ile İki Yönlü Çalışma (Bana Gönder / Benden Geri Al):</strong>
+            <div>1. <strong>Gemini'ye Düzenleme İsteğiyle Gönder:</strong> Dosya adını, kodu ve düzenleme notunu panoya kopyalar ve Gemini'yi açar; bana yapıştırıp gönderebilirsin (veya indirdiğin dosyayı bana ekleyebilirsin).</div>
+            <div>2. <strong>Gemini'nin Düzenlediği Kodu Yapıştır &amp; Uygula:</strong> Benim sana verdiğim yeni kodu tek tıkla editöre çekip canlı önizlemeye ve dosyaya kaydeder.</div>
+            <div class="gemini-bridge-actions">
+              <button type="button" class="btn-purple" onclick="window.appSendToGeminiForEdit()">Gemini'ye Gönder (Düzenleme İçin)</button>
+              <button type="button" class="btn-blue" onclick="window.appPasteFromGemini()">Gemini'den Gelen Kodu Yapıştır ve Kaydet</button>
+              <label for="importFileInput" class="btn-dark" style="padding:9px 12px;border-radius:8px;cursor:pointer;display:inline-block;">Dosyadan Yükle (.html/.txt/.py)</label>
+              <input type="file" id="importFileInput" accept=".html,.htm,.txt,.py,.js,.css,.json" style="display:none;" onchange="window.appImportDiskFile(event)">
+            </div>
+          </div>
+
+          <div class="saved-files-list" id="savedFilesList"><strong>Kayıtlı İsimli Dosyalar:</strong> Henüz isimli dosya kaydedilmedi.</div>
+        </div>
+
+        <div class="status-bar" id="statusBar">
+          İzin verildi. Dosyayı isimli kaydedip paylaşabilir, Gemini'ye düzenleme için gönderebilir ve gelen kodu tekrar dosyaya kaydedebilirsin.
+        </div>
+
+        <div class="found-emails-box" id="foundEmailsBox">
+          <strong>Sitede Bulunan E-postalar:</strong> Henüz tarama yapılmadı. (E-posta bulunduğunda ilkini otomatik sağ üste koyar.)
+        </div>
+
+        <div class="editors-grid single" id="editorsGrid">
+          <div class="editor-box">
+            <div class="editor-head">
+              <label class="field-label" for="frontCodeEditor" style="margin-bottom:0;">Ön Kod (E-postalı ve E-postasız Düzenlenebilir)</label>
+              <div class="editor-actions">
+                <button type="button" class="copy-btn" onclick="window.appCopySelectedOrCurrentLine('frontCodeEditor')">Seçili / Tek Satır Kopyala</button>
+                <button type="button" class="copy-btn" onclick="window.appCopyAllEditor('frontCodeEditor')">Komple Kopyala</button>
+              </div>
+            </div>
+            <textarea id="frontCodeEditor" class="code-editor" spellcheck="false" oninput="window.appOnCodeInput()"></textarea>
+          </div>
+
+          <div class="editor-box back-box" id="backEditorBox">
+            <div class="editor-head">
+              <label class="field-label" for="backCodeEditor" style="margin-bottom:0;">Arka Kod &amp; main.py Akışı (E-posta Girildiğinde Aktif)</label>
+              <div class="editor-actions">
+                <button type="button" class="copy-btn" onclick="window.appCopySelectedOrCurrentLine('backCodeEditor')">Seçili / Tek Satır Kopyala</button>
+                <button type="button" class="copy-btn" onclick="window.appCopyAllEditor('backCodeEditor')">Komple Kopyala</button>
+              </div>
+            </div>
+            <textarea id="backCodeEditor" class="code-editor back-editor" spellcheck="false" oninput="window.appOnCodeInput()"></textarea>
+          </div>
+        </div>
+
+        <div class="preview-frame-box">
+          <div class="field-label">Ön Kod Canlı Önizleme</div>
+          <iframe id="previewFrame" class="live-view" sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;tr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;title&gt;Ön Kod Editörü&lt;/title&gt;
+  &lt;style&gt;body{background:#0f172a;color:#f8fafc;font-family:system-ui;padding:24px;}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Ön Kod Alanı&lt;/h1&gt;
+  &lt;p&gt;Sağ alttaki YZ Kod Asistanına komut vererek burayı anında değiştirebilirsin.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sağ altta sabit Akıllı YZ Kod Asistanı (Küçülebilir, Yer Kaplamaz) -->
+  <div class="ai-dock" id="aiDock">
+    <div class="ai-dock-header">
+      <span class="ai-dock-title">Akıllı YZ Kod Asistanı</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="mini-btn btn-dark" onclick="window.appUndoAi()">Geri Al</button>
+        <button type="button" class="mini-btn btn-purple" id="aiMinimizeBtn" onclick="window.appToggleAiDock()">Küçült</button>
+      </div>
+    </div>
+    <div class="ai-dock-body">
+      <div class="ai-log" id="aiLog">
+        <strong>Akıllı YZ Hazır:</strong> İstediğin değişikliği yaz, kod yapıştır veya dosya ekle; kodu doğrudan düzenleyip uygulayayım.
+      </div>
+      <div class="ai-attach-row">
+        <button type="button" class="mini-btn btn-cyan" onclick="window.appPasteCodeIntoAi()">Kod Yapıştır</button>
+        <label for="aiAttachFileInput" class="mini-btn btn-dark" style="cursor:pointer;">Dosya Ekle</label>
+        <input type="file" id="aiAttachFileInput" accept=".html,.htm,.txt,.py,.js,.css,.json,.md" style="display:none;" onchange="window.appAttachFileToAi(event)">
+        <button type="button" class="mini-btn btn-dark" onclick="window.appClearAiAttachment()">Eki Temizle</button>
+        <span class="ai-file-badge" id="aiAttachedBadge" style="display:none;"></span>
+      </div>
+      <div class="ai-chips">
+        <span class="ai-chip" onclick="window.appQuickAi('Arka planı koyu lacivert yap, yazıları parlat')">Koyu Tema</span>
+        <span class="ai-chip" onclick="window.appQuickAi('Sayfaya şık bir giriş butonu ekle')">Buton Ekle</span>
+        <span class="ai-chip" onclick="window.appQuickAi('Başlığı Güncel Proje yap')">Başlığı Değiştir</span>
+        <span class="ai-chip" onclick="window.appQuickAi('Kodu düzenle ve temizle')">Kod Düzenle</span>
+      </div>
+      <div class="ai-input-row">
+        <textarea id="aiPromptInput" class="ai-prompt-input" placeholder="Komut yaz veya kod yapıştır (Enter = Uygula)..." onkeydown="if(event.key==='Enter' &amp;&amp; !event.shiftKey){event.preventDefault();window.appRunAiEdit();}"></textarea>
+        <button type="button" class="btn-purple" onclick="window.appRunAiEdit()">Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "site_scanner_email_mainpy_v10";
+      var isAllowed = false;
+      var undoSnapshot = null;
+
+      var attachedAiFile = null;
+
+      function getCurrentLineOfTextarea(ta) {
+        if (!ta) return "";
+        var pos = ta.selectionStart || 0;
+        var lines = ta.value.split("\n");
+        var acc = 0;
+        for (var i = 0; i < lines.length; i++) {
+          var nextAcc = acc + lines[i].length + 1;
+          if (pos <= nextAcc) return lines[i];
+          acc = nextAcc;
+        }
+        return lines[lines.length - 1] || "";
+      }
+
+      window.appCopySelectedOrCurrentLine = function (editorId) {
+        var ta = document.getElementById(editorId);
+        if (!ta) return;
+        var start = ta.selectionStart || 0;
+        var end = ta.selectionEnd || 0;
+        var textToCopy = start !== end ? ta.value.slice(start, end) : getCurrentLineOfTextarea(ta);
+        copyTextFallback(textToCopy, function (copied) {
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge ok">' + (copied ? "Tek/Seçili Kopyalandı" : "Hazır") + '</span>' +
+            (start !== end ? "Seçili kod parçası kopyalandı." : "Bulunduğun satır kopyalandı.");
+        });
+      };
+
+      window.appCopyAllEditor = function (editorId) {
+        var ta = document.getElementById(editorId);
+        if (!ta) return;
+        copyTextFallback(ta.value, function (copied) {
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge ok">' + (copied ? "Komple Kopyalandı" : "Hazır") + '</span>Tüm kod panoya kopyalandı.';
+        });
+      };
+
+      window.appGoToLine = function () {
+        if (!isAllowed) window.appAllow();
+        var numEl = document.getElementById("lineJumpInput");
+        var lineNum = parseInt(numEl ? numEl.value : "", 10);
+        if (!lineNum || lineNum < 1) return;
+        var frontTa = document.getElementById("frontCodeEditor");
+        focusLineInTextarea(frontTa, lineNum);
+        document.getElementById("statusBar").innerHTML =
+          '<span class="badge ok">Satır ' + lineNum + '</span>Ön Kod editöründe ' + lineNum + '. satıra gidildi.';
+      };
+
+      window.appPasteCodeIntoAi = function () {
+        var inp = document.getElementById("aiPromptInput");
+        if (!inp) return;
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            if (!txt) return;
+            inp.value = inp.value ? (inp.value + "\n\n" + txt) : txt;
+            logAi("<strong>Yapıştırıldı:</strong> Panodaki kod YZ kutusuna eklendi.");
+          }).catch(function () {
+            inp.focus();
+            logAi("<strong>Bilgi:</strong> Kutuya Ctrl+V ile kodu yapıştırabilirsin.");
+          });
+        } else {
+          inp.focus();
+        }
+      };
+
+      window.appAttachFileToAi = function (evt) {
+        var file = evt && evt.target && evt.target.files && evt.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          attachedAiFile = { name: file.name, content: String(e.target.result || "") };
+          var badge = document.getElementById("aiAttachedBadge");
+          if (badge) {
+            badge.textContent = "Ek: " + file.name;
+            badge.style.display = "inline-block";
+          }
+          logAi("<strong>Dosya Eklendi:</strong> " + esc(file.name) + " (" + attachedAiFile.content.length + " karakter).");
+        };
+        reader.readAsText(file, "UTF-8");
+      };
+
+      window.appClearAiAttachment = function () {
+        attachedAiFile = null;
+        var inp = document.getElementById("aiAttachFileInput");
+        if (inp) inp.value = "";
+        var badge = document.getElementById("aiAttachedBadge");
+        if (badge) {
+          badge.textContent = "";
+          badge.style.display = "none";
+        }
+        logAi("<strong>Ek Temizlendi:</strong> Dosya eki kaldırıldı.");
+      };
+
+      var searchHits = [];
+      var searchCursor = -1;
+
+      function focusLineInTextarea(textarea, lineNumber) {
+        if (!textarea || lineNumber < 1) return;
+        var lines = textarea.value.split("\n");
+        var pos = 0;
+        for (var i = 0; i < Math.min(lineNumber - 1, lines.length); i++) {
+          pos += lines[i].length + 1;
+        }
+        var endPos = pos + (lines[lineNumber - 1] ? lines[lineNumber - 1].length : 0);
+        textarea.focus();
+        textarea.setSelectionRange(pos, endPos);
+        var lineHeight = 19;
+        textarea.scrollTop = Math.max(0, (lineNumber - 4) * lineHeight);
+      }
+
+      window.appJumpToHit = function (idx) {
+        if (!searchHits.length) return;
+        searchCursor = ((idx % searchHits.length) + searchHits.length) % searchHits.length;
+        var hit = searchHits[searchCursor];
+        var editor = document.getElementById(hit.editorId);
+        if (hit.editorId === "backCodeEditor") {
+          var backBox = document.getElementById("backEditorBox");
+          if (backBox && !backBox.classList.contains("visible")) {
+            window.appSyncEmailMode();
+          }
+        }
+        focusLineInTextarea(editor, hit.line);
+        document.getElementById("statusBar").innerHTML =
+          '<span class="badge ok">Eşleşme ' + (searchCursor + 1) + '/' + searchHits.length + '</span><strong>' +
+          esc(hit.label) + '</strong> • Satır <strong>' + hit.line + '</strong> seçildi.';
+      };
+
+      window.appNextSearchHit = function () {
+        if (!searchHits.length) {
+          window.appSearchCode();
+          return;
+        }
+        window.appJumpToHit(searchCursor + 1);
+      };
+
+      window.appSearchCode = function () {
+        if (!isAllowed) window.appAllow();
+        var inp = document.getElementById("codeSearchInput");
+        var box = document.getElementById("searchResultsBox");
+        var q = inp ? inp.value.trim() : "";
+        searchHits = [];
+        searchCursor = -1;
+
+        if (!q) {
+          if (box) {
+            box.classList.remove("open");
+            box.innerHTML = "";
+          }
+          return;
+        }
+
+        var lineMatch = q.match(/^(?::|s|sat[ıi]r\s*)?(\d+)$/i);
+        var targetLine = lineMatch ? parseInt(lineMatch[1], 10) : null;
+        var needle = q.toLowerCase();
+        var frontVal = document.getElementById("frontCodeEditor") ? document.getElementById("frontCodeEditor").value : "";
+        var backVal = document.getElementById("backCodeEditor") ? document.getElementById("backCodeEditor").value : "";
+
+        if (targetLine !== null) {
+          var fLines = frontVal.split("\n");
+          if (targetLine >= 1 && targetLine <= fLines.length) {
+            searchHits.push({ editorId: "frontCodeEditor", label: "Ön Kod", line: targetLine, text: fLines[targetLine - 1].trim() });
+          }
+          if (backVal) {
+            var bLines = backVal.split("\n");
+            if (targetLine >= 1 && targetLine <= bLines.length) {
+              searchHits.push({ editorId: "backCodeEditor", label: "Arka Kod", line: targetLine, text: bLines[targetLine - 1].trim() });
+            }
+          }
+          if (searchHits.length) {
+            window.appJumpToHit(0);
+          }
+        }
+
+        frontVal.split("\n").forEach(function (lineText, i) {
+          if (lineText.toLowerCase().indexOf(needle) !== -1) {
+            searchHits.push({ editorId: "frontCodeEditor", label: "Ön Kod", line: i + 1, text: lineText.trim() });
+          }
+        });
+
+        if (backVal) {
+          backVal.split("\n").forEach(function (lineText, i) {
+            if (lineText.toLowerCase().indexOf(needle) !== -1) {
+              searchHits.push({ editorId: "backCodeEditor", label: "Arka Kod", line: i + 1, text: lineText.trim() });
+            }
+          });
+        }
+
+        if (!box) return;
+        box.classList.add("open");
+
+        if (!searchHits.length) {
+          box.innerHTML = '<strong>"' + esc(q) + '"</strong> için eşleşme bulunamadı.';
+          return;
+        }
+
+        var html = '<div style="margin-bottom:6px;"><strong>' + searchHits.length + '</strong> eşleşme bulundu (satıra tıklayarak git):</div>';
+        var limit = Math.min(searchHits.length, 40);
+        for (var i = 0; i < limit; i++) {
+          var h = searchHits[i];
+          html += '<div class="search-hit" onclick="window.appJumpToHit(' + i + ')">' +
+            '<span class="hit-badge">' + esc(h.label) + ' • S' + h.line + '</span>' +
+            esc(h.text.slice(0, 140)) + '</div>';
+        }
+        if (searchHits.length > limit) {
+          html += '<div style="padding-top:4px;color:#94a3b8;">+' + (searchHits.length - limit) + ' eşleşme daha var; <strong>Sonraki Eşleşme</strong> ile gezebilirsin.</div>';
+        }
+        box.innerHTML = html;
+      };
+
+      window.appClearSearch = function () {
+        var inp = document.getElementById("codeSearchInput");
+        var box = document.getElementById("searchResultsBox");
+        if (inp) inp.value = "";
+        searchHits = [];
+        searchCursor = -1;
+        if (box) {
+          box.classList.remove("open");
+          box.innerHTML = "";
+        }
+      };
+
+      window.appDownloadThisSite = function () {
+        var docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        var fileName = "site-tarama-kayit-paylas-v10.html";
+        var blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+        var st = document.getElementById("statusBar");
+        if (st) {
+          st.innerHTML = '<span class="badge ok">Site İndirildi</span><strong>' + esc(fileName) + '</strong> tek parça HTML dosyası olarak cihazına indirildi.';
+        }
+      };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function getEmail() {
+        var el = document.getElementById("topEmailInput");
+        return el ? el.value.trim() : "";
+      }
+
+      function isValidEmail(em) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+      }
+
+      function setTopEmailAutomatically(em) {
+        var inp = document.getElementById("topEmailInput");
+        if (!inp || !em || !isValidEmail(em)) return false;
+        inp.value = em;
+        window.appSyncEmailMode(false);
+        return true;
+      }
+
+      function parseTarget(rawUrl) {
+        var t = (rawUrl || "").trim();
+        if (!t) return null;
+        if (!/^https?:\/\//i.test(t)) t = "https://" + t;
+        try {
+          var u = new URL(t);
+          var host = u.hostname.toLowerCase();
+          var parts = u.pathname.split("/").filter(Boolean);
+          var isGithub = host === "github.com" || host === "www.github.com";
+          var repo = "";
+          var branch = "main";
+          var mainPyUrl = u.origin + u.pathname.replace(/\/+$/, "") + "/main.py";
+
+          if (isGithub && parts.length >= 2) {
+            repo = parts[0] + "/" + parts[1].replace(/\.git$/i, "");
+            var blobIdx = parts.indexOf("blob");
+            if (blobIdx !== -1 && parts.length > blobIdx + 1) {
+              branch = parts[blobIdx + 1];
+            }
+            mainPyUrl = "https://github.com/" + repo + "/blob/" + branch + "/main.py";
+          }
+
+          return {
+            key: u.href,
+            href: u.href,
+            host: host,
+            isGithub: isGithub,
+            repo: repo,
+            branch: branch,
+            mainPyUrl: mainPyUrl
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadAllStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (!parsed.sites || typeof parsed.sites !== "object") parsed.sites = {};
+              if (!parsed.namedFiles || typeof parsed.namedFiles !== "object") parsed.namedFiles = {};
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return {
+          email: "",
+          lastUrl: "",
+          lastFileName: "",
+          frontCode: "",
+          backCode: "",
+          sites: {},
+          namedFiles: {}
+        };
+      }
+
+      function writeAllStorage(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      function saveState(markSaved) {
+        var data = loadAllStorage();
+        var frontEl = document.getElementById("frontCodeEditor");
+        var backEl = document.getElementById("backCodeEditor");
+        var fileNameEl = document.getElementById("customFileNameInput");
+        var urlVal = document.getElementById("targetUrlInput").value.trim();
+        var info = parseTarget(urlVal);
+
+        data.email = getEmail();
+        data.lastUrl = urlVal;
+        data.lastFileName = fileNameEl ? fileNameEl.value.trim() : "";
+        data.frontCode = frontEl ? frontEl.value : "";
+        data.backCode = backEl ? backEl.value : "";
+
+        if (info) {
+          data.sites[info.key] = {
+            frontCode: data.frontCode,
+            backCode: data.backCode,
+            email: data.email,
+            modified: true,
+            savedAt: markSaved ? new Date().toLocaleTimeString("tr-TR") : (data.sites[info.key] && data.sites[info.key].savedAt) || ""
+          };
+        }
+
+        writeAllStorage(data);
+      }
+
+      function sanitizeFileName(rawName, hasEm) {
+        var clean = (rawName || "").trim().replace(/[\\/:*?"<>|]+/g, "_");
+        if (!clean) {
+          clean = hasEm ? "on-ve-arka-kod.txt" : "on-kod.html";
+        } else if (!/\.[a-z0-9]{1,6}$/i.test(clean)) {
+          clean += hasEm ? ".txt" : ".html";
+        }
+        return clean;
+      }
+
+      function getCurrentExportContent() {
+        var hasEm = isValidEmail(getEmail());
+        var frontVal = document.getElementById("frontCodeEditor") ? document.getElementById("frontCodeEditor").value : "";
+        var backVal = document.getElementById("backCodeEditor") ? document.getElementById("backCodeEditor").value : "";
+        return hasEm ? frontVal + "\n\n" + backVal : frontVal;
+      }
+
+      function renderNamedFilesList() {
+        var box = document.getElementById("savedFilesList");
+        if (!box) return;
+        var data = loadAllStorage();
+        var names = Object.keys(data.namedFiles || {});
+        if (!names.length) {
+          box.innerHTML = "<strong>Kayıtlı İsimli Dosyalar:</strong> Henüz isimli dosya kaydedilmedi.";
+          return;
+        }
+        var chips = names.map(function (fn) {
+          return '<span class="saved-file-chip" title="Yüklemek için tıkla" onclick="window.appLoadNamedFile(\'' + esc(fn) + '\')">' + esc(fn) + "</span>";
+        });
+        box.innerHTML = "<strong>Kayıtlı İsimli Dosyalar (yüklemek için tıkla):</strong> " + chips.join("");
+      }
+
+      function persistAndDownloadCurrent(fileName) {
+        var content = getCurrentExportContent();
+        var data = loadAllStorage();
+        data.namedFiles[fileName] = {
+          fileName: fileName,
+          frontCode: document.getElementById("frontCodeEditor").value,
+          backCode: document.getElementById("backCodeEditor").value,
+          email: getEmail(),
+          url: document.getElementById("targetUrlInput").value.trim(),
+          savedAt: new Date().toLocaleTimeString("tr-TR")
+        };
+        data.lastFileName = fileName;
+        writeAllStorage(data);
+        renderNamedFilesList();
+
+        var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return content;
+      }
+
+      window.appSaveNamedFileOnly = function () {
+        if (!isAllowed) window.appAllow();
+        var hasEm = isValidEmail(getEmail());
+        var inp = document.getElementById("customFileNameInput");
+        var fileName = sanitizeFileName(inp ? inp.value : "", hasEm);
+        if (inp) inp.value = fileName;
+        persistAndDownloadCurrent(fileName);
+        document.getElementById("statusBar").innerHTML =
+          '<span class="badge ok">Kaydedildi ve İndirildi</span><strong>' + esc(fileName) +
+          '</strong> dosyası kaydedildi; bu dosyayı doğrudan Gemini sohbetine yükleyebilirsin.';
+      };
+
+      window.appSaveAndShareFile = function () {
+        if (!isAllowed) window.appAllow();
+        var hasEm = isValidEmail(getEmail());
+        var inp = document.getElementById("customFileNameInput");
+        var fileName = sanitizeFileName(inp ? inp.value : "", hasEm);
+        if (inp) inp.value = fileName;
+        var content = persistAndDownloadCurrent(fileName);
+
+        if (navigator.share) {
+          try {
+            var fileObj = new File([content], fileName, { type: "text/plain;charset=utf-8" });
+            if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+              navigator.share({
+                title: fileName,
+                text: "Dosya: " + fileName,
+                files: [fileObj]
+              }).catch(function () {});
+              document.getElementById("statusBar").innerHTML =
+                '<span class="badge ok">Kaydedildi & Paylaşıldı</span><strong>' + esc(fileName) +
+                '</strong> indirildi ve paylaşım penceresi açıldı.';
+              return;
+            }
+          } catch (e) {}
+
+          navigator.share({
+            title: fileName,
+            text: "Dosya: " + fileName + "\n\n" + content
+          }).catch(function () {});
+        } else {
+          copyTextFallback("Dosya adı: " + fileName + "\n\n" + content, function () {});
+        }
+
+        document.getElementById("statusBar").innerHTML =
+          '<span class="badge ok">Dosya Kaydedildi & Hazırlandı</span><strong>' + esc(fileName) +
+          '</strong> cihazına indirildi ve içeriği panoya kopyalandı; Gemini veya istediğin yere paylaşabilirsin.';
+      };
+
+      window.appLoadNamedFile = function (fileName) {
+        if (!isAllowed) window.appAllow();
+        var data = loadAllStorage();
+        var entry = data.namedFiles[fileName];
+        if (!entry) return;
+
+        document.getElementById("customFileNameInput").value = entry.fileName;
+        document.getElementById("frontCodeEditor").value = entry.frontCode || "";
+        document.getElementById("backCodeEditor").value = entry.backCode || "";
+        if (entry.url) document.getElementById("targetUrlInput").value = entry.url;
+        if (entry.email && isValidEmail(entry.email)) {
+          document.getElementById("topEmailInput").value = entry.email;
+        }
+        window.appSyncEmailMode(false);
+        updatePreview(entry.frontCode || "");
+        saveState(false);
+
+        document.getElementById("statusBar").innerHTML =
+          '<span class="badge ok">Dosya Yüklendi</span><strong>' + esc(entry.fileName) + '</strong> editöre getirildi.';
+      };
+
+      function copyTextFallback(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone(true);
+          }).catch(function () {
+            onDone(false);
+          });
+        } else {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            onDone(true);
+          } catch (e) {
+            onDone(false);
+          }
+        }
+      }
+
+      window.appSendToGeminiForEdit = function () {
+        if (!isAllowed) window.appAllow();
+        var hasEm = isValidEmail(getEmail());
+        var inp = document.getElementById("customFileNameInput");
+        var fileName = sanitizeFileName(inp ? inp.value : "", hasEm);
+        if (inp) inp.value = fileName;
+
+        var content = persistAndDownloadCurrent(fileName);
+        var promptText =
+          "Bu dosyayı düzenle ve güncel halini dosya olarak geri paylaş.\n" +
+          "Dosya adı: " + fileName + "\n\n" + content;
+
+        copyTextFallback(promptText, function (copied) {
+          window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge ok">Gemini İçin Hazırlandı</span><strong>' + esc(fileName) +
+            '</strong> hem dosya olarak indirildi hem de ' + (copied ? "düzenleme isteğiyle panoya kopyalandı. " : "") +
+            "Açılan <strong>Gemini</strong> sekmesine yapıştırabilir veya indirilen dosyayı doğrudan ekleyebilirsin.";
+        });
+      };
+
+      window.appPasteFromGemini = function () {
+        if (!isAllowed) window.appAllow();
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (clipText) {
+            if (!clipText || !clipText.trim()) {
+              document.getElementById("statusBar").innerHTML =
+                '<span class="badge">Bilgi</span>Panoda metin bulunamadı. Önce Gemini\'nin verdiği kodu kopyala.';
+              return;
+            }
+            var cleaned = clipText.replace(/^```[a-zA-Z0-9_-]*\s*\n?/, "").replace(/\n?```\s*$/, "");
+            document.getElementById("frontCodeEditor").value = cleaned;
+            updatePreview(cleaned);
+            saveState(true);
+            document.getElementById("statusBar").innerHTML =
+              '<span class="badge ok">Gemini Kodu Alındı</span>Yapıştırılan kod önizlemeye uygulandı ve kaydedildi.';
+          }).catch(function () {
+            document.getElementById("statusBar").innerHTML =
+              '<span class="badge">Bilgi</span>Tarayıcı pano okuma izni vermedi; kodu doğrudan Ön Kod kutusuna Ctrl+V ile yapıştırabilirsin.';
+          });
+        } else {
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge">Bilgi</span>Kodu doğrudan Ön Kod editörüne yapıştırıp Kaydet\'e basabilirsin.';
+        }
+      };
+
+      window.appImportDiskFile = function (evt) {
+        var file = evt && evt.target && evt.target.files && evt.target.files[0];
+        if (!file) return;
+        if (!isAllowed) window.appAllow();
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var text = String(e.target.result || "");
+          document.getElementById("customFileNameInput").value = file.name;
+          document.getElementById("frontCodeEditor").value = text;
+          updatePreview(text);
+          saveState(true);
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge ok">Dosya Yüklendi</span><strong>' + esc(file.name) +
+            '</strong> dosyası içe aktarıldı ve canlı önizlemeye yansıtıldı.';
+        };
+        reader.readAsText(file, "UTF-8");
+      };
+
+      window.appShareEverywhere = function () {
+        if (!isAllowed) window.appAllow();
+        var hasEm = isValidEmail(getEmail());
+        var rawName = document.getElementById("customFileNameInput").value.trim();
+        var fileName = sanitizeFileName(rawName, hasEm);
+        var content = getCurrentExportContent();
+
+        if (navigator.share) {
+          try {
+            var fileObj = new File([content], fileName, { type: "text/plain;charset=utf-8" });
+            if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+              navigator.share({
+                title: fileName,
+                text: fileName + " dosyası",
+                files: [fileObj]
+              }).catch(function () {});
+              return;
+            }
+          } catch (e) {}
+
+          navigator.share({
+            title: fileName,
+            text: "Dosya: " + fileName + "\n\n" + content
+          }).catch(function () {
+            copyTextFallback(content, function () {});
+          });
+        } else {
+          copyTextFallback(content, function (copied) {
+            document.getElementById("statusBar").innerHTML =
+              '<span class="badge ok">Kopyalandı</span><strong>' + esc(fileName) +
+              '</strong> içeriği ' + (copied ? "panoya kopyalandı; istediğin uygulama veya sohbete yapıştırabilirsin." : "hazır.");
+          });
+        }
+      };
+
+      function extractEmailsFromText(text) {
+        if (!text) return [];
+        var decoded = text.replace(/&#64;/gi, "@").replace(/\[at\]|\(at\)/gi, "@");
+        var matches = decoded.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+        var unique = [];
+        for (var i = 0; i < matches.length; i++) {
+          var item = matches[i].toLowerCase();
+          if (unique.indexOf(item) === -1) {
+            unique.push(item);
+          }
+        }
+        return unique;
+      }
+
+      function renderFoundEmails(list) {
+        var box = document.getElementById("foundEmailsBox");
+        if (!box) return;
+        if (!list || !list.length) {
+          box.innerHTML =
+            "<strong>Sitede Bulunan E-postalar:</strong> Sayfa/kod metninde açık e-posta adresi bulunamadı.";
+          return;
+        }
+        var chips = list.map(function (em) {
+          return '<span class="email-tag" title="Sağ üste koymak için tıkla" onclick="window.appUseFoundEmail(\'' + esc(em) + '\')">' + esc(em) + "</span>";
+        });
+        box.innerHTML = "<strong>Sitede Bulunan E-postalar (ilk e-posta sağ üste yerleştirildi):</strong> " + chips.join("");
+      }
+
+      window.appUseFoundEmail = function (em) {
+        setTopEmailAutomatically(em);
+      };
+
+      function buildBackTemplate(em, targetInfo) {
+        var targetUrl = targetInfo ? targetInfo.mainPyUrl : "https://github.com/kullanici/proje/blob/main/main.py";
+        var hostLabel = targetInfo ? targetInfo.host : "hedef-site";
+        return [
+          "# === ARKA KOD & main.py GİRİŞ AKIŞI ===",
+          "aktif_eposta = '" + em + "'",
+          "hedef_site = '" + hostLabel + "'",
+          "main_py_yolu = '" + targetUrl + "'",
+          "",
+          "def main():",
+          "    print('E-posta aktif:', aktif_eposta)",
+          "    print('main.py hedefi:', main_py_yolu)",
+          "",
+          "if __name__ == '__main__':",
+          "    main()"
+        ].join("\n");
+      }
+
+      function updatePreview(frontCode) {
+        var frame = document.getElementById("previewFrame");
+        if (!frame) return;
+        var trimmed = (frontCode || "").trim();
+        if (/<!doctype html|<html[\s>]/i.test(trimmed)) {
+          frame.srcdoc = trimmed;
+        } else {
+          frame.srcdoc =
+            "<!DOCTYPE html><html lang='tr'><head><meta charset='UTF-8' />" +
+            "<style>body{margin:0;padding:16px;background:#0b1120;color:#7dd3fc;font-family:monospace;white-space:pre-wrap;}</style>" +
+            "</head><body>" + esc(trimmed) + "</body></html>";
+        }
+      }
+
+      function logAi(msg) {
+        var logEl = document.getElementById("aiLog");
+        if (logEl) {
+          logEl.innerHTML = msg;
+        }
+      }
+
+      window.appOnUrlChange = function () {
+        var info = parseTarget(document.getElementById("targetUrlInput").value.trim());
+        var data = loadAllStorage();
+        if (info && data.sites[info.key] && data.sites[info.key].frontCode) {
+          var savedSite = data.sites[info.key];
+          document.getElementById("frontCodeEditor").value = savedSite.frontCode;
+          if (savedSite.backCode) {
+            document.getElementById("backCodeEditor").value = savedSite.backCode;
+          }
+          if (savedSite.email && isValidEmail(savedSite.email)) {
+            document.getElementById("topEmailInput").value = savedSite.email;
+          }
+          updatePreview(savedSite.frontCode);
+          window.appSyncEmailMode(false);
+          document.getElementById("statusBar").innerHTML =
+            '<span class="badge ok">Önceki Düzenleme Yüklendi</span><strong>' + esc(info.host) +
+            '</strong> için daha önce kaydettiğin değiştirilmiş sürüm getirildi. Sıfır haline dönmek istersen <strong>Sıfırdan Yeniden Tara</strong> kullanabilirsin.';
+        }
+      };
+
+      function transformFrontHtml(html, promptText) {
+        var code = html;
+        var low = promptText.toLowerCase();
+        var actions = [];
+
+        var titleMatch = promptText.match(/başlığı?\s+["']?([^"',.\n]+?)["']?\s+(?:yap|olsun)/i);
+        if (titleMatch && titleMatch[1]) {
+          var newTitle = titleMatch[1].trim();
+          if (/<h1[^>]*>[\s\S]*?<\/h1>/i.test(code)) {
+            code = code.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, "<h1>" + esc(newTitle) + "</h1>");
+          } else if (/<body[^>]*>/i.test(code)) {
+            code = code.replace(/<body[^>]*>/i, "$&\n  <h1>" + esc(newTitle) + "</h1>");
+          }
+          if (/<title[^>]*>[\s\S]*?<\/title>/i.test(code)) {
+            code = code.replace(/<title[^>]*>[\s\S]*?<\/title>/i, "<title>" + esc(newTitle) + "</title>");
+          }
+          actions.push("Başlık '" + newTitle + "' olarak değiştirildi");
+        }
+
+        var textMatch = promptText.match(/(?:yazıyı|metni|açıklamayı)\s+["']?([^"',.\n]+?)["']?\s+(?:yap|olsun)/i);
+        if (textMatch && textMatch[1]) {
+          var newP = textMatch[1].trim();
+          if (/<p[^>]*>[\s\S]*?<\/p>/i.test(code)) {
+            code = code.replace(/<p[^>]*>[\s\S]*?<\/p>/i, "<p>" + esc(newP) + "</p>");
+          } else if (/<\/body>/i.test(code)) {
+            code = code.replace(/<\/body>/i, "  <p>" + esc(newP) + "</p>\n</body>");
+          }
+          actions.push("Metin içeriği güncellendi");
+        }
+
+        var bgColor = null;
+        if (low.indexOf("mor") !== -1) bgColor = "#1e1b4b";
+        else if (low.indexOf("kırmızı") !== -1 || low.indexOf("kirmizi") !== -1) bgColor = "#450a0a";
+        else if (low.indexOf("yeşil") !== -1 || low.indexOf("yesil") !== -1) bgColor = "#064e3b";
+        else if (low.indexOf("lacivert") !== -1 || low.indexOf("mavi") !== -1) bgColor = "#0c1e3a";
+        else if (low.indexOf("siyah") !== -1 || low.indexOf("koyu") !== -1) bgColor = "#05070c";
+        else if (low.indexOf("beyaz") !== -1 || low.indexOf("açık") !== -1) bgColor = "#f8fafc";
+
+        if (bgColor && (low.indexOf("arka plan") !== -1 || low.indexOf("tema") !== -1 || low.indexOf("renk") !== -1)) {
+          var fg = bgColor === "#f8fafc" ? "#0f172a" : "#f8fafc";
+          var injectCss = "\n  <style>body{background:" + bgColor + " !important;color:" + fg + " !important;transition:all .2s;}</style>\n";
+          if (/<\/head>/i.test(code)) {
+            code = code.replace(/<\/head>/i, injectCss + "</head>");
+          } else {
+            code = injectCss + code;
+          }
+          actions.push("Arka plan rengi (" + bgColor + ") uygulandı");
+        }
+
+        if (low.indexOf("buton") !== -1) {
+          var btnLabelMatch = promptText.match(/["']([^"']+)["']\s*buton/i);
+          var btnText = btnLabelMatch ? btnLabelMatch[1] : "İşlemi Başlat";
+          var btnHtml =
+            '\n  <button style="margin-top:12px;padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;" onclick="alert(\'YZ Butonu Çalıştı!\')">' +
+            esc(btnText) + "</button>\n";
+          if (/<\/body>/i.test(code)) {
+            code = code.replace(/<\/body>/i, btnHtml + "</body>");
+          } else {
+            code += btnHtml;
+          }
+          actions.push("'" + btnText + "' butonu eklendi");
+        }
+
+        if (low.indexOf("kutu") !== -1 || low.indexOf("kart") !== -1) {
+          var cardHtml =
+            '\n  <div style="margin-top:14px;padding:14px;border:1px solid #38bdf8;border-radius:10px;background:rgba(15,23,42,0.8);">' +
+            "<strong>YZ Bilgi Kartı:</strong> Bu bölüm YZ Kod Asistanı tarafından oluşturuldu.</div>\n";
+          if (/<\/body>/i.test(code)) {
+            code = code.replace(/<\/body>/i, cardHtml + "</body>");
+          } else {
+            code += cardHtml;
+          }
+          actions.push("Bilgi kartı eklendi");
+        }
+
+        if (/<[a-z][\s\S]*>/i.test(promptText.trim()) && actions.length === 0) {
+          if (/<\/body>/i.test(code)) {
+            code = code.replace(/<\/body>/i, "\n  " + promptText.trim() + "\n</body>");
+          } else {
+            code += "\n" + promptText.trim();
+          }
+          actions.push("Verilen HTML/kod bloğu eklendi");
+        }
+
+        if (actions.length === 0) {
+          var noteBlock =
+            '\n  <div style="margin-top:12px;padding:10px 12px;border-left:4px solid #8b5cf6;background:rgba(30,27,75,0.6);">' +
+            esc(promptText.trim()) + "</div>\n";
+          if (/<\/body>/i.test(code)) {
+            code = code.replace(/<\/body>/i, noteBlock + "</body>");
+          } else {
+            code += "\n<!-- YZ: " + promptText.trim() + " -->";
+          }
+          actions.push("İstek ön koda işlendi");
+        }
+
+        return { code: code, actions: actions };
+      }
+
+      function transformBackPython(pyCode, promptText) {
+        var code = pyCode || "";
+        var actions = [];
+        var ts = new Date().toLocaleTimeString("tr-TR");
+        code += "\n# [YZ Güncellemesi - " + ts + "]: " + promptText.trim();
+        code += "\ndef yz_gorev():\n    return '" + promptText.trim().replace(/'/g, "") + "'\n";
+        actions.push("Arka kod (main.py) güncellendi");
+        return { code: code, actions: actions };
+      }
+
+      window.appRunAiEdit = function () {
+        var promptEl = document.getElementById("aiPromptInput");
+        if (!promptEl) return;
+        var rawPrompt = promptEl.value.trim();
+        if (!rawPrompt && !attachedAiFile) return;
+
+        if (attachedAiFile) {
+          var fnInp = document.getElementById("customFileNameInput");
+          if (fnInp && !fnInp.value.trim()) fnInp.value = attachedAiFile.name;
+          if (/\.py$/i.test(attachedAiFile.name) && isValidEmail(getEmail())) {
+            document.getElementById("backCodeEditor").value = attachedAiFile.content;
+          } else {
+            document.getElementById("frontCodeEditor").value = attachedAiFile.content;
+          }
+        }
+
+        var promptText = rawPrompt;
+        if (/^<!doctype html|^<html[\s>]/i.test(rawPrompt)) {
+          document.getElementById("frontCodeEditor").value = rawPrompt;
+          updatePreview(rawPrompt);
+          saveState(true);
+          promptEl.value = "";
+          logAi("<strong>Uygulandı:</strong> Yapıştırılan tam HTML kodu önizlemeye ve editöre aktarıldı.");
+          return;
+        }
+        if (!promptText && attachedAiFile) {
+          promptText = "Dosya yüklendi: " + attachedAiFile.name;
+        }
+
+        if (!isAllowed) {
+          window.appAllow();
+        }
+
+        var frontEditor = document.getElementById("frontCodeEditor");
+        var backEditor = document.getElementById("backCodeEditor");
+        var hasEm = isValidEmail(getEmail());
+
+        undoSnapshot = {
+          front: frontEditor.value,
+          back: backEditor.value
+        };
+
+        var targetIsBack = hasEm && (/arka kod|main\.py|python/i.test(promptText));
+        var summaryList = [];
+
+        if (targetIsBack) {
+          var resBack = transformBackPython(backEditor.value, promptText);
+          backEditor.value = resBack.code;
+          summaryList = resBack.actions;
+        } else {
+          var resFront = transformFrontHtml(frontEditor.value, promptText);
+          frontEditor.value = resFront.code;
+          summaryList = resFront.actions;
+          if (hasEm && /main\.py/i.test(promptText)) {
+            var resB = transformBackPython(backEditor.value, promptText);
+            backEditor.value = resB.code;
+            summaryList = summaryList.concat(resB.actions);
+          }
+        }
+
+        updatePreview(frontEditor.value);
+        saveState(false);
+        promptEl.value = "";
+
+        var summaryText = summaryList.join(" • ");
+        logAi("<strong>YZ Uyguladı:</strong> " + esc(summaryText));
+        var st = document.getElementById("statusBar");
+        if (st) {
+          st.innerHTML = '<span class="badge ok">YZ Uyguladı</span>' + esc(summaryText) + " (Kaydetmek için <strong>Değişiklikleri Kaydet</strong>e basabilirsin).";
+        }
+      };
+
+      window.appQuickAi = function (cmd) {
+        var promptEl = document.getElementById("aiPromptInput");
+        if (promptEl) {
+          promptEl.value = cmd;
+          window.appRunAiEdit();
+        }
+      };
+
+      window.appUndoAi = function () {
+        if (!undoSnapshot) {
+          logAi("<strong>Bilgi:</strong> Geri alınacak önceki YZ değişikliği yok.");
+          return;
+        }
+        var frontEditor = document.getElementById("frontCodeEditor");
+        var backEditor = document.getElementById("backCodeEditor");
+        if (frontEditor) frontEditor.value = undoSnapshot.front;
+        if (backEditor) backEditor.value = undoSnapshot.back;
+        updatePreview(frontEditor.value);
+        saveState(false);
+        undoSnapshot = null;
+        logAi("<strong>Geri Alındı:</strong> Kod bir önceki haline döndürüldü.");
+      };
+
+      window.appToggleAiDock = function () {
+        var dock = document.getElementById("aiDock");
+        var btn = document.getElementById("aiMinimizeBtn");
+        if (!dock) return;
+        var isMin = dock.classList.toggle("minimized");
+        if (btn) btn.textContent = isMin ? "Aç" : "Küçült";
+      };
+
+      window.appSyncEmailMode = function () {
+        var em = getEmail();
+        var hasEmail = isValidEmail(em);
+        var chip = document.getElementById("modeChip");
+        var grid = document.getElementById("editorsGrid");
+        var backBox = document.getElementById("backEditorBox");
+        var backEditor = document.getElementById("backCodeEditor");
+        var mainPyBtn = document.getElementById("mainPyBtn");
+        var info = parseTarget(document.getElementById("targetUrlInput").value.trim());
+
+        if (hasEmail) {
+          if (chip) {
+            chip.textContent = "E-postalı Mod: Ön + Arka Kod & main.py";
+            chip.classList.add("full");
+          }
+          if (grid) grid.classList.remove("single");
+          if (backBox) backBox.classList.add("visible");
+          if (backEditor && !backEditor.value.trim()) {
+            backEditor.value = buildBackTemplate(em, info);
+          }
+          if (mainPyBtn && info) {
+            mainPyBtn.href = info.mainPyUrl;
+            mainPyBtn.style.display = "inline-block";
+          }
+        } else {
+          if (chip) {
+            chip.textContent = "E-postasız Mod: Sadece Ön Kod";
+            chip.classList.remove("full");
+          }
+          if (grid) grid.classList.add("single");
+          if (backBox) backBox.classList.remove("visible");
+          if (mainPyBtn) mainPyBtn.style.display = "none";
+        }
+
+        saveState(false);
+      };
+
+      window.appAllow = function () {
+        isAllowed = true;
+        var perm = document.getElementById("permSection");
+        var panel = document.getElementById("mainPanel");
+        if (perm) perm.style.display = "none";
+        if (panel) {
+          panel.style.display = "block";
+          panel.classList.add("open");
+        }
+
+        var frontEditor = document.getElementById("frontCodeEditor");
+        var backEditor = document.getElementById("backCodeEditor");
+        var fileNameInput = document.getElementById("customFileNameInput");
+        var d = loadAllStorage();
+
+        if (d.email && document.getElementById("topEmailInput")) {
+          document.getElementById("topEmailInput").value = d.email;
+        }
+        if (d.lastUrl && document.getElementById("targetUrlInput")) {
+          document.getElementById("targetUrlInput").value = d.lastUrl;
+        }
+        if (d.lastFileName && fileNameInput) {
+          fileNameInput.value = d.lastFileName;
+        }
+        if (d.frontCode && frontEditor) {
+          frontEditor.value = d.frontCode;
+        }
+        if (d.backCode && backEditor) {
+          backEditor.value = d.backCode;
+        }
+
+        if (frontEditor && !frontEditor.value.trim()) {
+          frontEditor.value =
+            "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Ön Kod Editörü</title>\n  <style>body{background:#0f172a;color:#f8fafc;font-family:system-ui;padding:24px;}</style>\n</head>\n<body>\n  <h1>Ön Kod Alanı</h1>\n  <p>Sağ alttaki YZ Kod Asistanına komut vererek burayı anında değiştirebilirsin.</p>\n</body>\n</html>";
+        }
+
+        renderNamedFilesList();
+        window.appSyncEmailMode(false);
+        updatePreview(frontEditor.value);
+      };
+
+      window.appDeny = function () {
+        isAllowed = false;
+        var perm = document.getElementById("permSection");
+        if (perm) {
+          perm.innerHTML =
+            '<div class="title">İzin Verilmedi</div>' +
+            '<div class="desc">Erişim kapalı tutuldu. Sayfayı yenileyip tekrar izin verebilirsin.</div>';
+        }
+      };
+
+      window.appScanFrontCode = function () {
+        if (!isAllowed) window.appAllow();
+        var frontEditor = document.getElementById("frontCodeEditor");
+        var status = document.getElementById("statusBar");
+        var code = frontEditor ? frontEditor.value : "";
+        var lines = code.split("\n").length;
+        var scripts = (code.match(/<script\b/gi) || []).length;
+        var styles = (code.match(/<style\b/gi) || []).length;
+        var links = (code.match(/<a\b/gi) || []).length;
+        var emails = extractEmailsFromText(code);
+
+        renderFoundEmails(emails);
+        var autoPlaced = false;
+        if (emails.length > 0) {
+          autoPlaced = setTopEmailAutomatically(emails[0]);
+        }
+        updatePreview(code);
+        saveState(false);
+
+        status.innerHTML =
+          '<span class="badge ok">Ön Kod Tarandı</span>Satır: <strong>' + lines +
+          '</strong> • Script: <strong>' + scripts +
+          '</strong> • Style: <strong>' + styles +
+          '</strong> • Link: <strong>' + links +
+          '</strong> • Bulunan E-posta: <strong>' + emails.length + "</strong>" +
+          (autoPlaced ? " • Sağ üste yerleştirildi: <strong>" + esc(emails[0]) + "</strong>." : ".");
+      };
+
+      window.appScanSiteAndEmails = function (forceFresh) {
+        if (!isAllowed) window.appAllow();
+        var rawUrl = document.getElementById("targetUrlInput").value.trim();
+        var status = document.getElementById("statusBar");
+        var frontEditor = document.getElementById("frontCodeEditor");
+        var info = parseTarget(rawUrl);
+
+        if (!info) {
+          status.innerHTML = '<span class="badge">Uyarı</span>Lütfen geçerli bir site veya GitHub linki gir.';
+          return;
+        }
+
+        var stored = loadAllStorage();
+        if (!forceFresh && stored.sites[info.key] && stored.sites[info.key].frontCode) {
+          var savedEntry = stored.sites[info.key];
+          frontEditor.value = savedEntry.frontCode;
+          if (savedEntry.backCode) {
+            document.getElementById("backCodeEditor").value = savedEntry.backCode;
+          }
+          if (savedEntry.email && isValidEmail(savedEntry.email)) {
+            document.getElementById("topEmailInput").value = savedEntry.email;
+          }
+          updatePreview(savedEntry.frontCode);
+          window.appSyncEmailMode(false);
+          var prevEmails = extractEmailsFromText(savedEntry.frontCode);
+          renderFoundEmails(prevEmails);
+          status.innerHTML =
+            '<span class="badge ok">Değiştirilmiş Sürüm Korundu</span><strong>' + esc(info.host) +
+            '</strong> için önceki düzenlemen yüklendi. Sıfır haline çekmek istersen <strong>Sıfırdan Yeniden Tara</strong> butonuna bas.';
+          return;
+        }
+
+        status.innerHTML = '<span class="badge">Taranıyor</span><strong>' + esc(info.host) + '</strong> ve içindeki e-postalar taranıyor...';
+
+        fetch(info.href, { mode: "cors" })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.text();
+          })
+          .then(function (htmlText) {
+            frontEditor.value = htmlText;
+            updatePreview(htmlText);
+            var emails = extractEmailsFromText(htmlText);
+            renderFoundEmails(emails);
+            var placed = false;
+            if (emails.length > 0) {
+              placed = setTopEmailAutomatically(emails[0]);
+            } else {
+              window.appSyncEmailMode(false);
+            }
+            saveState(true);
+
+            status.innerHTML =
+              '<span class="badge ok">Tarama Tamamlandı</span><strong>' + esc(info.host) +
+              '</strong> ön kodu yansıtıldı. Bulunan e-posta sayısı: <strong>' + emails.length + "</strong>" +
+              (placed ? " • Sağ üste konuldu: <strong>" + esc(emails[0]) + "</strong>." : ".");
+          })
+          .catch(function () {
+            var existingEmails = extractEmailsFromText(frontEditor.value);
+            renderFoundEmails(existingEmails);
+            var placed = false;
+            if (existingEmails.length > 0) {
+              placed = setTopEmailAutomatically(existingEmails[0]);
+            } else {
+              window.appSyncEmailMode(false);
+            }
+            saveState(true);
+            status.innerHTML =
+              '<span class="badge">CORS Kısıtı</span><strong>' + esc(info.host) +
+              '</strong> sunucusu tarayıcıdan doğrudan ham sayfa çekmeye izin vermedi. Mevcut editördeki metin tarandı; bulunan e-posta sayısı: <strong>' + existingEmails.length + "</strong>" +
+              (placed ? " • Sağ üste konuldu: <strong>" + esc(existingEmails[0]) + "</strong>." : ".");
+          });
+      };
+
+      window.appOnCodeInput = function () {
+        var frontEditor = document.getElementById("frontCodeEditor");
+        if (frontEditor) updatePreview(frontEditor.value);
+        saveState(false);
+      };
+
+      window.appSaveChanges = function () {
+        if (!isAllowed) window.appAllow();
+        saveState(true);
+        var em = getEmail();
+        var hasEm = isValidEmail(em);
+        var info = parseTarget(document.getElementById("targetUrlInput").value.trim());
+        if (hasEm && info && document.getElementById("mainPyBtn")) {
+          document.getElementById("mainPyBtn").href = info.mainPyUrl;
+          document.getElementById("mainPyBtn").style.display = "inline-block";
+        }
+        document.getElementById("statusBar").innerHTML = hasEm
+          ? '<span class="badge ok">Kaydedildi</span>Yeni değişiklik olmasa bile mevcut düzenlenmiş sürüm korundu (Ön kod, arka kod ve <code>main.py</code>).'
+          : '<span class="badge ok">Kaydedildi</span>Yeni değişiklik yapmasan bile mevcut ön kod sürümün olduğu gibi korundu.';
+      };
+    })();
+  </script>
+
+
+</body></html>
